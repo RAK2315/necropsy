@@ -224,10 +224,26 @@ def _candidate(c, data, budget: dict) -> dict:
     return d
 
 
+READING_VALUES = ("trailer", "end_of_file")
+
+
+def reading_keys(r) -> dict:
+    """{"reading": ..., "trailer": ...} when the entry carries both recorded values, else {}. Never raises."""
+    try:
+        reading, trailer = getattr(r, "reading", None), getattr(r, "trailer", None)
+        if isinstance(reading, str) and reading in READING_VALUES and isinstance(trailer, str) and trailer:
+            return {"reading": reading, "trailer": trailer}
+    except Exception:
+        pass
+    return {}
+
+
 def _rejection(r) -> dict:
-    return {"reason": r.reason, "source": r.source, "stage": stage_of(r.source),
-            "discrepancy": r.discrepancy, "detail": r.detail,
-            "hypothesis": _hypothesis(r.hypothesis) if r.hypothesis is not None else None}
+    d = {"reason": r.reason, "source": r.source, "stage": stage_of(r.source),
+         "discrepancy": r.discrepancy, "detail": r.detail,
+         "hypothesis": _hypothesis(r.hypothesis) if r.hypothesis is not None else None}
+    d.update(reading_keys(r))
+    return d
 
 
 def _size(obj) -> int:
