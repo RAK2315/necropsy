@@ -86,7 +86,7 @@ PICTURES_JS = r"""
 def test_real_pictures_lead_the_demo(base_url):
     got = run_in_browser(base_url, PICTURES_JS, reduced_motion=True)
     assert got["first"] == PICTURES
-    assert got["tile"] == "imagemagick_input.tga"
+    assert got["tile"] == "pillow_odd_stride.pcx"   # a real picture whose search has several steps, since UI task 52
     for r in got["results"]:
         h = Engine(deadline_seconds=5.0).run((REAL / r["name"]).read_bytes()).candidate.hypothesis
         assert r == {"name": r["name"], "dims": f"{h.width} × {h.height} · {h.bit_depth}-bit", "status": "RESOLVED", "drawn": True}
