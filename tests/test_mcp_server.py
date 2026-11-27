@@ -250,6 +250,15 @@ def test_analyse_removes_only_the_pixel_buffers_the_spec_and_value_repr(results)
                 assert set(c["render"]) >= ({"failure"} if "failure" in c["render"] else {"width", "height", "channels", "note"})
 
 
+def test_analyse_rejections_of_mystery_b_carry_reading_and_trailer(results):
+    # render-fidelity Task 7.3 (Requirements 11.13, 11.15): the two keys stay in MCP analyse rejections,
+    # not removed, renamed or summarised. Values as measured for the seven rejections of mystery_b.
+    rejections = results["spike/samples/mystery_b"]["analyse"].structured_content["rejections"]
+    assert [r["reading"] for r in rejections] == [
+        "trailer", "end_of_file", "end_of_file", "trailer", "end_of_file", "trailer", "end_of_file"]
+    assert [r["trailer"] for r in rejections] == ["pcx_palette_256"] * 7
+
+
 def test_tool_descriptions_tell_an_agent_to_choose_none():
     tools = run_session(lambda c: c.list_tools()).tools
     assert [t.name for t in tools] == ["analyse", "emit_spec"]
