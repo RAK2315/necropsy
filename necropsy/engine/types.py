@@ -65,6 +65,8 @@ class RejectionEntry:
     hypothesis: Hypothesis | None = None
     discrepancy: int | None = None         # arithmetic_mismatch only
     detail: str = ""
+    reading: str | None = None             # "trailer" | "end_of_file"; set only for trailer-matched hypotheses
+    trailer: str | None = None             # registry name of the matching trailer
 
 
 @dataclass(frozen=True)

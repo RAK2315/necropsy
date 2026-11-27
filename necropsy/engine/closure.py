@@ -129,6 +129,37 @@ def readings(h, data: bytes) -> tuple:
         return (h,)
 
 
+def reading_marks(h, data: bytes, rs) -> tuple:
+    """(reading, trailer) for each hypothesis of rs = readings(h, data), in the same order. Never raises."""
+    try:
+        none = ((None, None),) * len(rs)
+        if len(rs) != 2:                      # readings returns two only when a trailer matched
+            return none
+        from .trailers import match_trailer
+        name = match_trailer(data, h.header_size, h.probe_name)[1]   # the same call readings made
+        if name is None:
+            return none
+        return (("trailer", name), ("end_of_file", name))
+    except Exception:
+        try:
+            return ((None, None),) * len(rs)
+        except Exception:
+            return ()
+
+
+def generic_reading_mark(h, data: bytes) -> tuple:
+    """(reading, trailer) for a Generic Search hypothesis. Generic Search sets a declared end only for the
+    end-of-file reading and only when the trailer matched. Never raises."""
+    try:
+        from .trailers import match_trailer
+        name = match_trailer(data, h.header_size, "generic")[1]
+        if name is None:
+            return (None, None)
+        return (("end_of_file" if h.data_end == len(data) else "trailer"), name)
+    except Exception:
+        return (None, None)
+
+
 def _first_sample_above(data: bytes, start: int, end: int, maxval: int, size: int):
     """First (offset, value) of a 1-byte or big-endian 2-byte sample above maxval, else None.
 

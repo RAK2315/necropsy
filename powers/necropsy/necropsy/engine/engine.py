@@ -6,7 +6,9 @@ import time
 from typing import Callable
 
 from necropsy.engine.budget import Budget
-from necropsy.engine.closure import ClosureVerdict, check_closure, hypothesis_row_stride, readings
+from necropsy.engine.closure import (
+    ClosureVerdict, check_closure, generic_reading_mark, hypothesis_row_stride, reading_marks, readings,
+)
 from necropsy.engine.coherence import coherence_gap, row_coherence
 from necropsy.engine.generic import generic_search
 from necropsy.engine.probes import PROBES
@@ -73,7 +75,8 @@ class Engine:
             if outcome.seed is None:  # Requirement 2.10: declined; no seed, no check
                 continue
             seeds.append(outcome.seed)
-            for reading in readings(outcome.seed, data):  # trailer reading, then end of file
+            rs = readings(outcome.seed, data)
+            for reading, (kind, trailer) in zip(rs, reading_marks(outcome.seed, data, rs)):  # trailer reading, then end of file
                 stop = budget.charge()
                 if stop:
                     return self._failure(stop, data, budget, rejections, winners)
@@ -82,7 +85,7 @@ class Engine:
                     winners.append((reading, verdict))
                 else:
                     rejections.append(RejectionEntry(
-                        verdict.reason, name, reading, verdict.discrepancy, verdict.detail))
+                        verdict.reason, name, reading, verdict.discrepancy, verdict.detail, kind, trailer))
 
         if winners:
             candidates: list[Candidate] = []
@@ -105,7 +108,9 @@ class Engine:
             if v is None:  # trailer rejection: no hypothesis, no closure check
                 rejections.append(RejectionEntry(reason, "generic", None, detail=detail))
             else:
-                rejections.append(RejectionEntry(v.reason, "generic", h, v.discrepancy, v.detail))
+                kind, trailer = generic_reading_mark(h, data)
+                rejections.append(RejectionEntry(
+                    v.reason, "generic", h, v.discrepancy, v.detail, kind, trailer))
 
         outcome = generic_search(data, budget, on_reject)
         found = list(outcome.found)
@@ -134,7 +139,8 @@ class Engine:
             for h in frontier:
                 for _name, fn in STRATEGIES:
                     for child in fn(h):
-                        for c in readings(child, data):
+                        rs = readings(child, data)
+                        for c, (kind, trailer) in zip(rs, reading_marks(child, data, rs)):
                             k = hypothesis_key(c)
                             if k in seen:
                                 if seen[k] == depth:
@@ -150,7 +156,7 @@ class Engine:
                             else:
                                 rejections.append(RejectionEntry(
                                     v.reason, "revision:" + "->".join(c.revision_path),
-                                    c, v.discrepancy, v.detail))
+                                    c, v.discrepancy, v.detail, kind, trailer))
                                 # An end-of-file reading is never expanded: its base child is.
                                 if c is child:
                                     next_frontier.append(c)
