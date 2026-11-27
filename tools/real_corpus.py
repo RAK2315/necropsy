@@ -331,6 +331,79 @@ def _sha(b: bytes) -> str:
     return hashlib.sha256(b).hexdigest()
 
 
+# ---- render comparison (render-fidelity Requirements 8.3 to 8.5) -----------------------------------------------
+
+# The six files whose render changes in render-fidelity (Requirement 8.1). Only these rows gain `render_comparison`.
+RENDER_FILES = (
+    "libtiff_palette-1c-8b.tiff",
+    "goimage_video-001-paletted.tiff",
+    "goimage_invalid-palette-ref.tiff",
+    "pillow_200x32_la_bl_raw.tga",
+    "pillow_la.tga",
+    "pillow_rgba16.tga",
+)
+
+
+def _render_entry(**kw) -> dict:
+    entry = {"channels": None, "ours_failure": None, "compared_bytes": None, "differing_bytes": None,
+             "not_comparable": None, "cause": None}
+    entry.update(kw)
+    return entry
+
+
+def render_comparison(path, data: bytes) -> dict:
+    """Our rendered bytes against Pillow's RGB decoding of the same file, byte for byte. Never raises.
+
+    Ours is the web service's render (web.serialise.to_payload); grey8 is expanded to R, G, B by repeating each byte.
+    Pillow refusing the file, or a size mismatch, gives `not_comparable` with the reason; nothing is adjusted to
+    produce a zero count (Requirement 8.5)."""
+    try:
+        import base64
+        from necropsy.engine import Engine
+        from web.serialise import to_payload
+        candidates = to_payload(Engine().run(data), data, 0.0).get("candidates") or []
+        if not candidates:
+            return _render_entry(not_comparable="the engine did not resolve the file")
+        render = candidates[0]["render"]
+        if "data_b64" not in render:
+            return _render_entry(ours_failure=str(render.get("failure")),
+                                 not_comparable=_pillow_refusal(path) or "no picture to compare")
+        channels = render["channels"]
+        raw = base64.b64decode(render["data_b64"])
+        ours = bytes(v for b in raw for v in (b, b, b)) if channels == "grey8" else raw
+        refusal = _pillow_refusal(path)
+        if refusal:
+            return _render_entry(channels=channels, not_comparable=refusal)
+        from PIL import Image
+        Image.MAX_IMAGE_PIXELS = None
+        with Image.open(path) as im:
+            im.load()
+            rgb = im.convert("RGB")
+            theirs, size = rgb.tobytes(), rgb.size
+        if (render["width"], render["height"]) != size:
+            return _render_entry(channels=channels, not_comparable=(
+                f"dimensions differ: ours {render['width']}x{render['height']}, Pillow {size[0]}x{size[1]}"))
+        if len(ours) != len(theirs):
+            return _render_entry(channels=channels, not_comparable=(
+                f"byte lengths differ: ours {len(ours)}, Pillow {len(theirs)}"))
+        return _render_entry(channels=channels, compared_bytes=len(ours),
+                             differing_bytes=sum(1 for a, b in zip(ours, theirs) if a != b))
+    except Exception as exc:  # recorded, never raised
+        return _render_entry(not_comparable=f"comparison failed: {type(exc).__name__}: {exc}")
+
+
+def _pillow_refusal(path) -> str | None:
+    """None when Pillow decodes the file; otherwise the reason it refuses."""
+    try:
+        from PIL import Image
+        Image.MAX_IMAGE_PIXELS = None
+        with Image.open(path) as im:
+            im.load()
+        return None
+    except Exception as exc:
+        return f"Pillow refuses the file ({type(exc).__name__})"
+
+
 # ---- the run ----------------------------------------------------------------------------
 
 def describe(c) -> dict:
@@ -396,6 +469,8 @@ def run_one(entry: dict, with_pillow: bool = True) -> dict:
         verdicts.append(f"not comparable: Pillow refuses the file ({(entry['pillow']['error'] or '').split(':')[0]})")
     row["pixel_verdicts"] = verdicts
     row["pillow_pixels_sha256"] = pillow_hash
+    if entry["file"] in RENDER_FILES and with_pillow:
+        row["render_comparison"] = render_comparison(path, data)
     return row
 
 
@@ -445,6 +520,24 @@ def write_markdown(rows: list[dict], path: Path) -> None:
         note = r["note"] or (r["scope_reason"] if r["scope"] == "out" else "")
         lines.append(f"| `{r['file']}` | {r['format']} | {scope} | {_status_cell(r)} | {_pillow_cell(r)} "
                      f"| {_pixels_cell(r)} | {note} |")
+    lines += [
+        "",
+        "## Render comparison (render-fidelity)",
+        "",
+        "The service's rendered picture (RGB, grey8 expanded by repeating each byte) against Pillow's `convert(\"RGB\")`, "
+        "byte for byte. The canonical comparison in the table above is unchanged.",
+        "",
+        "| File | Channels | Compared bytes | Differing bytes | Our render failure | Not comparable | Cause |",
+        "|---|---|---|---|---|---|---|",
+    ]
+    for r in rows:
+        c = r.get("render_comparison")
+        if c is None:
+            continue
+        cell = lambda v: "" if v is None else str(v)  # noqa: E731
+        lines.append(f"| `{r['file']}` | {cell(c['channels'])} | {cell(c['compared_bytes'])} | "
+                     f"{cell(c['differing_bytes'])} | {cell(c['ours_failure'])} | {cell(c['not_comparable'])} | "
+                     f"{cell(c['cause'])} |")
     path.write_text("\n".join(lines) + "\n", encoding="utf-8")
 
 

@@ -86,3 +86,16 @@ Design, decisions and limits: `.kiro/specs/real-corpus/design.md`.
 | `sdlimage_sample.pnm` | PNM | in | RESOLVED | decodes (mode RGB) 23x42 | match |  |
 | `sdlimage_sample.tga` | TGA | in | RESOLVED | decodes (mode RGB) 23x42 | match |  |
 | `sdlimage_sample.tif` | TIFF | in | RESOLVED | decodes (mode RGB) 23x42 | match |  |
+
+## Render comparison (render-fidelity)
+
+The service's rendered picture (RGB, grey8 expanded by repeating each byte) against Pillow's `convert("RGB")`, byte for byte. The canonical comparison in the table above is unchanged.
+
+| File | Channels | Compared bytes | Differing bytes | Our render failure | Not comparable | Cause |
+|---|---|---|---|---|---|---|
+| `goimage_invalid-palette-ref.tiff` |  |  |  | palette TIFF: ColorMap (tag 320) holds 195 values, 768 required (3 × 2^8) | Pillow refuses the file (UnidentifiedImageError) |  |
+| `goimage_video-001-paletted.tiff` | rgb8 | 46350 | 0 |  |  |  |
+| `libtiff_palette-1c-8b.tiff` | rgb8 | 71121 | 0 |  |  |  |
+| `pillow_200x32_la_bl_raw.tga` | grey8 | 19200 | 0 |  |  |  |
+| `pillow_la.tga` | grey8 | 12288 | 0 |  |  |  |
+| `pillow_rgba16.tga` | rgb8 | 6 | 0 |  |  |  |

@@ -230,7 +230,15 @@
   "pixel_verdicts": [
    "not comparable: Pillow refuses the file (UnidentifiedImageError)"
   ],
-  "pillow_pixels_sha256": null
+  "pillow_pixels_sha256": null,
+  "render_comparison": {
+   "channels": null,
+   "ours_failure": "palette TIFF: ColorMap (tag 320) holds 195 values, 768 required (3 \u00d7 2^8)",
+   "compared_bytes": null,
+   "differing_bytes": null,
+   "not_comparable": "Pillow refuses the file (UnidentifiedImageError)",
+   "cause": null
+  }
  },
  {
   "file": "goimage_no_compress.tiff",
@@ -382,7 +390,15 @@
   "pixel_verdicts": [
    "match"
   ],
-  "pillow_pixels_sha256": "499c41f2c01e1d74add3899fbaa032ddaf566fca2c2fcdf1871d4641589ae745"
+  "pillow_pixels_sha256": "499c41f2c01e1d74add3899fbaa032ddaf566fca2c2fcdf1871d4641589ae745",
+  "render_comparison": {
+   "channels": "rgb8",
+   "ours_failure": null,
+   "compared_bytes": 46350,
+   "differing_bytes": 0,
+   "not_comparable": null,
+   "cause": null
+  }
  },
  {
   "file": "goimage_video-001-strip-64.tiff",
@@ -1142,7 +1158,15 @@
   "pixel_verdicts": [
    "match"
   ],
-  "pillow_pixels_sha256": "f9975457c122ed6a4b9257980391a1052631ab766d1547e67369df3cbf24f76a"
+  "pillow_pixels_sha256": "f9975457c122ed6a4b9257980391a1052631ab766d1547e67369df3cbf24f76a",
+  "render_comparison": {
+   "channels": "rgb8",
+   "ours_failure": null,
+   "compared_bytes": 71121,
+   "differing_bytes": 0,
+   "not_comparable": null,
+   "cause": null
+  }
  },
  {
   "file": "libtiff_quad-tile.jpg.tiff",
@@ -1553,7 +1577,15 @@
   "pixel_verdicts": [
    "match"
   ],
-  "pillow_pixels_sha256": "bcaf61ca32a645b4a43a651ac6425626344a334bd70e144edaf8237a38978d8e"
+  "pillow_pixels_sha256": "bcaf61ca32a645b4a43a651ac6425626344a334bd70e144edaf8237a38978d8e",
+  "render_comparison": {
+   "channels": "grey8",
+   "ours_failure": null,
+   "compared_bytes": 19200,
+   "differing_bytes": 0,
+   "not_comparable": null,
+   "cause": null
+  }
  },
  {
   "file": "pillow_200x32_p_bl_raw.tga",
@@ -2124,7 +2156,15 @@
   "pixel_verdicts": [
    "match"
   ],
-  "pillow_pixels_sha256": "2e4f7d2f92c455e44831bfa784eaf6c5b13c2f580460a7de85afa9167b22e255"
+  "pillow_pixels_sha256": "2e4f7d2f92c455e44831bfa784eaf6c5b13c2f580460a7de85afa9167b22e255",
+  "render_comparison": {
+   "channels": "grey8",
+   "ours_failure": null,
+   "compared_bytes": 12288,
+   "differing_bytes": 0,
+   "not_comparable": null,
+   "cause": null
+  }
  },
  {
   "file": "pillow_negative_size.ppm",
@@ -2457,7 +2497,15 @@
   "pixel_verdicts": [
    "mismatch: 2 of 8 canonical bytes differ"
   ],
-  "pillow_pixels_sha256": "8bb94a75cf44e7733cb70a32bb7bd03e4120814879213a9c5cd4c52a485aad0b"
+  "pillow_pixels_sha256": "8bb94a75cf44e7733cb70a32bb7bd03e4120814879213a9c5cd4c52a485aad0b",
+  "render_comparison": {
+   "channels": "rgb8",
+   "ours_failure": null,
+   "compared_bytes": 6,
+   "differing_bytes": 0,
+   "not_comparable": null,
+   "cause": null
+  }
  },
  {
   "file": "pillow_tga_id_field.tga",
