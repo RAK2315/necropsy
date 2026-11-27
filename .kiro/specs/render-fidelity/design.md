@@ -806,3 +806,93 @@ One commit per task, in this order. `python -m tools.build_power` runs before an
 | 13 | Final verification and report | 8.6, 8.7, 8.9, 8.13, 11.19, 11.20, 12 | Whole suite green, `git diff --name-only` over `public/` empty, final report names `reading`, `trailer` and the values `trailer`, `end_of_file`, `pcx_palette_256`, `tga2_footer`, and the three MCP_Analyse sizes. |
 
 Task 3's commit message (and task 4's README text) states: the case was found on the sealed evaluation set; the set was not used for development or measurement; it is fixed anyway because showing a wrong picture is the one thing NECROPSY must never do. No path or file name of that set appears anywhere (Requirement 12.4).
+
+## Verification (Task 8.1)
+
+Measured on 27 Nov 2026 at HEAD `afc6573`. Raw outputs are in `build\rf81_*.txt` (not committed). Nothing in the code was changed by this task.
+
+### Results
+
+| Check | Result |
+|---|---|
+| Full suite (`python -m pytest tests -q -p no:cacheprovider`) | 1 failed, 1731 passed, 2 xfailed, 6 warnings in 1225 s (20 min 25 s). The one failure is not caused by this spec (see "Unrelated failure"). |
+| `python -m tools.fc_diff` | 92 files measured, 0 differences (engine status and candidates). |
+| `node --test tests/ui/js/logic.test.mjs tests/ui/js/screens.test.mjs` | 27 tests, 27 pass, 0 fail. |
+| `python -m tools.scope_from_headers --check` | exit 0. |
+| `python -m tools.real_corpus` re-run | `git diff` over `docs/REAL-CORPUS-RESULTS.md` and `spike/real_corpus_results.json` is empty. |
+| Statuses vs. parent of 400670d (`93c0cae`) | 81 of 81 Real_Corpus rows: no status difference; no row differs from the parent except the added `render_comparison` key on six rows (Requirements 8.6, 8.7). |
+| `python -m tools.build_power` | `git status` unchanged; `tests/test_power.py` 10 passed. |
+| Tests changed in the spec range (`93c0cae..HEAD -- tests/`) | No test file deleted. Lines removed from existing tests are confined to `tests/ui/test_render_vs_pillow.py` (14 removed, 41 added; the `render_pending` and `no_renderer` entries of Tasks 5.1 and 5.2) and `tests/support/reference_reader.py` (1 removed, 3 added; Task 2.1). Four more files (`test_a11y`, `test_errors`, `test_landing`, `test_strip` under `tests/ui/`) have removed lines, all from commit `7297762` (UI task 52, Claude Code), not from this spec. |
+
+### Render outcomes against Pillow (Requirement 8.1, 8.3 to 8.5)
+
+| File | Kind | compared_bytes | differing_bytes | Canonical verdict (`pixel_verdicts`, unchanged code) |
+|---|---|---|---|---|
+| `libtiff_palette-1c-8b.tiff` | rgb8 | 71121 | 0 | match |
+| `goimage_video-001-paletted.tiff` | rgb8 | 46350 | 0 | match |
+| `goimage_invalid-palette-ref.tiff` | RenderFailure `palette TIFF: ColorMap (tag 320) holds 195 values, 768 required (3 × 2^8)` | not comparable | not comparable | not comparable: Pillow refuses the file (UnidentifiedImageError) |
+| `pillow_200x32_la_bl_raw.tga` | grey8 | 19200 | 0 | match |
+| `pillow_la.tga` | grey8 | 12288 | 0 | match |
+| `pillow_rgba16.tga` | rgb8 | 6 | 0 | **mismatch: 2 of 8 canonical bytes differ** |
+
+The `pillow_rgba16.tga` render comparison (0 of 6 bytes differ) sits beside the canonical mismatch (2 of 8 bytes). The two are different comparisons. The canonical one is computed by the unchanged code and keeps its recorded cause: Pillow expands bit 15 as alpha, and the engine returns raw words and interprets no channel semantics. The render comparison draws five-five-five colour only and does not draw bit 15, so it has 6 bytes (2 pixels × 3 channels) and no alpha. The canonical mismatch is kept and was not changed. Status of every file is unchanged.
+
+### Payload hashes (`spike/payload_hashes.json` against the parent of 400670d)
+
+Changed: `mystery_b`, `mystery_i`, `external_a`, `external_b`. Unchanged: `mystery_a`, `mystery_c`, `mystery_d`, `mystery_e`, `mystery_f`, `mystery_g`, `mystery_h`. The changes come from the `reading` and `trailer` keys on rejections (Requirement 11). Test `test_payload_of_every_sample_unchanged_byte_for_byte` and Property 12 pass.
+
+### Decision 21 measurement correction
+
+Requirement 11.16 and Decision 17 first said `external_b` has no trailer match and its hash stays equal. That reading was wrong. Measured: `probe_tga` gives `external_b` a seed with `data_end` None, and `match_trailer(data, 18, "tga")` returns `(9234, 'tga2_footer')`. The Trailer_Reading closes and becomes the candidate. The EOF_Reading fails with `arithmetic_mismatch`, discrepancy 26, and that one rejection is marked `end_of_file` / `tga2_footer`. The hash of `external_b` therefore changes. The rule of Requirement 11 is unchanged. The final set of changed hashes is the four above.
+
+### Emitted specs
+
+Only the three palette files changed (`libtiff_palette-1c-8b.tiff`, `goimage_video-001-paletted.tiff`, `goimage_invalid-palette-ref.tiff`), each by the `color_map` description row, its criterion line and its layout entry, with no ColorMap value in the text. `tests/test_emit_color_map.py` (every other file byte-identical against the pin file, the three equal to the pre-change text once the added lines are removed) and `tests/test_emit_unchanged_spec.py` passed in the full run.
+
+### MCP_Analyse sizes (Requirement 8.13)
+
+Rendered as `necropsy_mcp/server.py` does (`separators=(",", ":")`, `ensure_ascii=False`, `agent_sized` applied), by `build\rf81_measure.py`:
+
+| File | Characters | Limit |
+|---|---|---|
+| `libtiff_palette-1c-8b.tiff` | 6544 | 30000 |
+| `goimage_video-001-paletted.tiff` | 6102 | 30000 |
+| `goimage_invalid-palette-ref.tiff` | 2945 | 30000 |
+
+### `public/`
+
+`git diff --stat 93c0cae HEAD -- public` is **not empty**: `public/app.css` (+24) and `public/js/strip.js` (+7 −3). Both come only from commit `7297762` (UI task 52, "built by Claude Code, not Kiro"). `git log 93c0cae..HEAD -- public` lists that one commit and no render-fidelity commit. `git diff --stat 7297762 HEAD -- public` is empty, so no commit of this spec touches `public/`. The working tree has no uncommitted change under `public/` or `tests/`.
+
+### Sealed set
+
+A script that builds the name from parts searched every added and removed diff line (`93c0cae..HEAD`), every changed path and every commit message: 0 hits. The phrase "the sealed evaluation set" occurs 8 times in the diff (README and the 3.1 and 3.2 commit text).
+
+### Break checks
+
+`tools/break_check.py` applies to the renderer and the serialiser. Three breaks (`build\rf81_breaks.json`), each caught, each file restored to the same SHA-256:
+
+1. `web/pixels.py` palette Scale16 `v >> 8` changed for the red channel: caught by `test_render_vs_pillow.py -k libtiff_palette` (1 failed).
+2. `web/pixels.py` `_EXPAND5` changed from `v * 255 // 31` to `v * 8`: caught by `test_render_vs_pillow.py -k rgba16` (1 failed).
+3. `web/serialise.py` stops emitting `reading` and `trailer`: caught by `tests/test_rejection_reading.py` (6 failed, `KeyError: 'reading'`).
+
+### Rejection keys (for Claude Code)
+
+- Key `reading`, values `trailer` or `end_of_file`.
+- Key `trailer`, values `pcx_palette_256` or `tga2_footer`.
+- Both keys are placed after `hypothesis` in the rejection item, `reading` then `trailer`. Both are present together or both absent. They are absent (not `null`) when the hypothesis had no trailer match, for `internal_error` items, and for invalid values.
+- `trailer` on a rejection names the matched trailer for both readings. `trailer` on a candidate stays `null` unless the data region ended at the trailer.
+- `mystery_b` rejections 0 to 6 read `trailer`, `end_of_file`, `end_of_file`, `trailer`, `end_of_file`, `trailer`, `end_of_file`, each with `trailer` `pcx_palette_256`.
+
+### Test count of `tests/test_mcp_server.py`
+
+Task 7.3 reported "32 passed". The file collected 32 tests before commit `afc6573` and collects 33 at HEAD (one test function added: `test_analyse_rejections_of_mystery_b_carry_reading_and_trailer`). A separate run of the file at HEAD gives 33 passed. The "32" was the count before the added test, not a test lost. The full run prints dots only, so the per-file count was taken from that separate run.
+
+### Unrelated failure
+
+`tests/ui/test_third_pass.py::test_real_pictures_lead_the_demo` fails: it expects the first exhibit tile to be `imagemagick_input.tga` and finds `pillow_odd_stride.pcx`. Commit `7297762` (UI task 52) changed Exhibit A to `pillow_odd_stride.pcx` and did not update this test. No render-fidelity commit touches `tests/ui/test_third_pass.py`, `public/` or the exhibit choice. Not fixed here.
+
+### Open points
+
+1. The emitted spec of `goimage_invalid-palette-ref.tiff` lists `color_map` as an ordinary field, so a parser written only from that spec would refuse the file for overlap (the ColorMap lies inside the region the data fields cover). The reference reader was changed to ignore `color_map` in Task 2.1.
+2. `pretty.py` and `public/` show `color_map` as one long row. That is Claude Code's later work.
+3. Uncommitted edits by someone else (`docs/KIRO-LOG.md`, `spike/_rf_survey.py`, and the untracked `tasks.md` and `tasks.meta.json` of this spec) were left untouched and unstaged.
