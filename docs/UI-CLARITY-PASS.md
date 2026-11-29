@@ -353,3 +353,21 @@ hover to say it could be clicked.
 now counts only the fetches the primary button makes, since Exhibit A fetches the same file as the page loads.
 `test_redesign` checks the hover rules and their reduced-motion override. The landing, strip, accessibility, error,
 redesign and visual-rule tests pass (53).
+
+## Task 53: which reading a step was, and a compact ColorMap
+
+29 Nov, after the `render-fidelity` spec added `reading` ("trailer" or "end_of_file") and `trailer` to each serialised
+rejection whose layout matched a trailer.
+- `words.readingWords` turns them into plain words, added to the tried-layout line and the replay caption: "data
+  ending where the 769-byte palette at the end begins" or "data running to the end of the file, the 769-byte palette at
+  the end included". The two attempts the engine makes on a trailer file (Decision Record 24) no longer read as the same
+  line twice, which is what Rehaan saw on mystery_b. The technical line adds `reading trailer` or `reading end_of_file`.
+- A value of more than 8 items is shown as its count, its first four values and its last ("768 values: (7408, 5327,
+  3559, 9323, …, 1028)"), so a TIFF ColorMap no longer pushes the header table off the screen. Every value is still in
+  the payload, the downloaded data and the hex view. `color_map` has a plain name: the palette, every red, then every
+  green, then every blue, 16 bits each.
+
+**Verification.** `test_redesign.py::test_the_two_readings_of_a_trailer_file_are_different_lines` (mystery_b: every
+step line distinct, both readings named), `logic.test.mjs` (a 9-value tuple is shortened, an 8-value one is not), and
+`test_replay_caption.py`, which builds the expected caption from the engine's own `RejectionEntry.reading`. Full UI
+suite: 286 passed. Front-end tests: 27 passed.

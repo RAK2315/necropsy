@@ -26,9 +26,15 @@ export function regions(cand, total) {
   };
 }
 
-/** The value as text: one-element tuples show their element, bytes show as hex. */
+// A value longer than this is shown as its count, its first values and its last (UI task 53): a TIFF ColorMap holds
+// 768 values (render-fidelity spec), which as one row pushed the table off the screen. Every value is still in the
+// payload, in the downloaded data and in the hex view.
+export const LONG_VALUE = 8;
+
+/** The value as text: one-element tuples show their element, bytes show as hex, long tuples are shortened. */
 export function valueText(rec) {
   const v = rec.value.map((x) => (x && typeof x === 'object' && 'bytes' in x ? `b'${hexToAscii(x.bytes)}'` : String(x)));
+  if (v.length > LONG_VALUE) return `${v.length.toLocaleString('en-US')} values: (${v.slice(0, 4).join(', ')}, …, ${v[v.length - 1]})`;
   return v.length === 1 ? v[0] : `(${v.join(', ')})`;
 }
 
@@ -298,7 +304,8 @@ export function failureGroups(rejections) {
 
 export function rejectionLine(r) {
   const d = r.discrepancy === null || r.discrepancy === undefined ? '' : ` (discrepancy=${r.discrepancy})`;
-  return `${r.source}: ${r.reason}${d}`;
+  const reading = r.reading ? ` · reading ${r.reading}` : '';     // serialise._rejection, UI task 53
+  return `${r.source}: ${r.reason}${d}${reading}`;
 }
 
 export function hypothesisLine(h) {

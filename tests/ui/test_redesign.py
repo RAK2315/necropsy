@@ -84,3 +84,20 @@ def test_clickables_lift_on_hover_and_stay_still_with_reduced_motion():
         assert re.search(re.escape(sel) + r"[^{]*\{[^}]*transform: scale\(1\.0\d+\)", css), sel
     reduced = css[css.rindex("@media (prefers-reduced-motion: reduce)"):]
     assert "transform: none" in reduced and "transition: none" in reduced
+
+
+READINGS = HELPERS + r"""
+(async () => {
+  await __pick('mystery_b'); await __result();
+  return JSON.stringify([...document.querySelectorAll('.rp-item .rl')].map(e => e.textContent));
+})()
+"""
+
+
+def test_the_two_readings_of_a_trailer_file_are_different_lines(base_url):
+    # UI task 53: mystery_b ends in a PCX palette, so each layout is tried twice (Decision Record 24); the payload's
+    # `reading` (render-fidelity spec) now tells the two apart, so no step repeats another
+    lines = [l for l in run_in_browser(base_url, READINGS, reduced_motion=True) if l]
+    assert len(lines) == len(set(lines)), lines
+    assert any("data ending where the 769-byte palette at the end begins" in l for l in lines), lines
+    assert any("data running to the end of the file, the 769-byte palette at the end included" in l for l in lines), lines

@@ -168,10 +168,27 @@ export function layoutShort(h) {
   return `${h.width} × ${h.height}, ${h.bit_depth}-bit, header ${fmt(h.header_size)} bytes${pad}${enc}`;
 }
 
+// The trailers a reading can be about (trailers.TRAILER_REGISTRY), named for a reader.
+const TRAILER_WORDS = { pcx_palette_256: 'the 769-byte palette at the end', tga2_footer: 'the TGA 2.0 footer' };
+
+/**
+ * Which reading a rejected layout was (UI task 53). When a layout's file ends in a trailer it recognises, the engine
+ * checks the layout twice (Decision Record 24): with the data ending where the trailer begins, and with the data running
+ * to the end of the file. serialise._rejection says which, as `reading` ("trailer" or "end_of_file") and `trailer`
+ * (render-fidelity spec). Without these words the two attempts read as the same line twice.
+ */
+export function readingWords(r) {
+  if (!r || !r.reading) return '';
+  const name = TRAILER_WORDS[r.trailer] || 'the trailer';
+  if (r.reading === 'trailer') return `, data ending where ${name} begins`;
+  if (r.reading === 'end_of_file') return `, data running to the end of the file, ${name} included`;
+  return '';
+}
+
 /** The plain line for one rejected layout. */
 export function rejectionPlain(r) {
   const h = r.hypothesis;
-  const what = h ? layoutShort(h) : 'The format’s own declarations';
+  const what = h ? layoutShort(h) + readingWords(r) : 'The format’s own declarations';
   return `${what}: ${reasonText(r.reason, r.discrepancy)}`;
 }
 
@@ -297,6 +314,7 @@ const FIELD_PLAIN = {
   count: 'how many items the value has', photometric_interpretation: 'how pixel values map to colour',
   planar_configuration: 'whether colour samples are interleaved', strip_offset: 'where the pixel data starts',
   strip_byte_count: 'how many bytes of pixel data', bits_per_sample_offset: 'where the bits per sample are stored',
+  color_map: 'the palette: every red, then every green, then every blue, 16 bits each',   // probes TIFF tag 320 (render-fidelity)
 };
 export function fieldPlain(name) {
   return FIELD_PLAIN[name] || '';

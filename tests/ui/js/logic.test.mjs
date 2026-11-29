@@ -102,6 +102,9 @@ test('closureLine matches the pretty printer wording', () => {
 test('valueText', () => {
   assert.equal(L.valueText(rec('w', 0, '<H', [12])), '12');
   assert.equal(L.valueText(rec('m', 0, '3s', [{ bytes: '50340a' }])), "b'P4\\x0a'");
+  // UI task 53: a long tuple (a TIFF ColorMap holds 768 values) shows its count, first four and last
+  assert.equal(L.valueText(rec('c', 0, '>9H', [1, 2, 3, 4, 5, 6, 7, 8, 9])), '9 values: (1, 2, 3, 4, …, 9)');
+  assert.equal(L.valueText(rec('c', 0, '>8H', [1, 2, 3, 4, 5, 6, 7, 8])), '(1, 2, 3, 4, 5, 6, 7, 8)');
 });
 
 test('fillSize: any scale, aspect kept, fills the box in one dimension (second clarity pass)', () => {

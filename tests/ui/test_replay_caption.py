@@ -42,9 +42,22 @@ def short(h):
     return f"{h.width} × {h.height}, {h.bit_depth}-bit, header {h.header_size:,} bytes{pad}{enc}"
 
 
+TRAILER_WORDS = {"pcx_palette_256": "the 769-byte palette at the end", "tga2_footer": "the TGA 2.0 footer"}
+
+
+def reading(r, data):
+    # words.js readingWords (UI task 53): which of the two readings of Decision Record 24 a rejection was. The engine's
+    # RejectionEntry records it; the caption is checked against the engine, not the page.
+    rd = getattr(r, "reading", None)
+    if not rd:
+        return ""
+    name = TRAILER_WORDS[r.trailer]
+    return f", data ending where {name} begins" if rd == "trailer" else f", data running to the end of the file, {name} included"
+
+
 def caption(r, i, n):
     h = r.hypothesis
-    what = f"Trying {short(h)}…" if h else "Checking the format’s own declarations…"
+    what = f"Trying {short(h)}{reading(r, None)}…" if h else "Checking the format’s own declarations…"
     return f"Step {i + 1} of {n}. {what} rejected: {reason(r)}."
 
 
