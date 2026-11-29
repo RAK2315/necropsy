@@ -202,13 +202,12 @@ The full table is [`docs/REAL-CORPUS-RESULTS.md`](docs/REAL-CORPUS-RESULTS.md), 
 
 ### The recovered image is what the file declares
 
-The image on screen follows the file's own declarations: B,G,R order for TGA, R,G,B for TIFF, TIFF's WhiteIsZero, the TGA colour map from its declared first entry, the PCX header palette for planar files, and the PNM maximum value. A check separate from the corpus tool compared the picture the web service actually sends (`web.serialise.to_payload`) with Pillow's decode, on all 61 real files that resolve: **50 are identical byte for byte.** Of the other 11:
+The image on screen follows the file's own declarations: B,G,R order for TGA, R,G,B for TIFF, TIFF's WhiteIsZero, the TGA colour map from its declared first entry, the PCX header palette for planar files, the PNM maximum value, the TIFF ColorMap, and the alpha bits a TGA declares. A check separate from the corpus tool compared the picture the web service actually sends (`web.serialise.to_payload`) with Pillow's decode, on all 61 real files that resolve: **55 are identical byte for byte**, up from 50 before the `render-fidelity` spec drew palette TIFFs in colour and 16-bit TGA files at all. Of the other 6:
 
-- 2 palette TIFFs show grey where Pillow shows colour: the decoded indices are right, but the TIFF ColorMap tag is not read.
-- 3 TGA files with 16-bit pixels have no picture: there is no renderer for them yet.
 - 3 are 16-bit or 12-bit, where the picture is scaled to 8 bits differently from Pillow (above).
 - 1 is not previewed because it is too large for the payload (a 7795 × 3122 LZW TIFF).
-- 2 are files Pillow refuses.
+- 1 is `goimage_invalid-palette-ref.tiff`, whose ColorMap holds 195 values where 768 are required: it shows no picture and says so, and Pillow refuses it too.
+- 1 is the fuzz-test PCX that Pillow refuses, shown as a literal one-file layout.
 
 Among the samples, `mystery_e` is a TIFF that declares no photometric interpretation: NECROPSY shows it as BlackIsZero and says so on screen.
 
@@ -227,15 +226,15 @@ The `format-coverage` work (PNM P1 to P6, TGA run-length, multi-plane PCX, multi
 
 **On files Pillow cannot open, NECROPSY recovered pictures:** two multi-plane PCX files that Pillow refuses render identically to sibling files that Pillow does read. **Where it did not recover a valid file, it refused rather than guessed:** the four are a TGA 2.0 extension-area size rule that rejects two TGA files (one written by Autodesk 3ds Max), a binary PBM whose magic is followed by a space instead of a newline, and a PackBits strip that ends inside a packet. Each is one specific rule, now on the list. The third, a 4-bit RGBA TIFF, resolves but is drawn wrongly, as grey. Every file, cause and caveat is in [`spike/samples/heldout/RESULTS.md`](spike/samples/heldout/RESULTS.md). The numbers above are the single run, as it came out.
 
-**The sealed evaluation set.** The case of sub-byte samples with several channels in a TIFF was found on the sealed evaluation set. The sealed evaluation set was not used for development or measurement. It is fixed anyway, because showing a wrong picture is the one thing NECROPSY must never do.
+**One fix that came from the held-out run.** The 4-bit RGBA TIFF above, drawn as grey, showed that a TIFF with several sub-byte samples per pixel could be drawn as the wrong picture. The `render-fidelity` spec fixed it afterwards, without using the held-out files: such a file now shows no picture and says why. It is the one change made because of the held-out results, made because showing a wrong picture is the one thing NECROPSY must never do. The results above are the original single run.
 
 ### Tests
 
-At commit `66e85d3`, run locally (Windows, Python 3.10.11):
+At commit `8585f32`, in GitHub Actions (Ubuntu):
 
-- **Python suite: 1628 passed, 2 expected failures** (the two open in-scope failures above, held as strict expected failures, so the suite fails if either starts to pass before the record is updated).
+- **Python suite: 1733 passed, 2 expected failures** (the two open in-scope failures above, held as strict expected failures, so the suite fails if either starts to pass before the record is updated).
 - **Front-end tests: 27 passed.**
-- **Property tests:** 76 Hypothesis `@given` tests across 34 files, covering the 17 numbered correctness properties in the engine design, including "Never raises", "Closure soundness", "Coherence cannot change the outcome" and "Emitted layout reproduces the engine". Every new decoder and probe has a never-raises property test.
+- **Property tests:** 92 Hypothesis `@given` tests across 39 files, covering the 17 numbered correctness properties in the engine design, including "Never raises", "Closure soundness", "Coherence cannot change the outcome" and "Emitted layout reproduces the engine". Every new decoder and probe has a never-raises property test.
 - **Browser checks:** tests that drive the real page in headless Chrome or Edge (keyboard, contrast, error copy, downloads) run in CI.
 - **Break checks:** `tools/break_check.py` applies a deliberate defect, confirms the named test fails, and restores the file byte for byte. One of them replaces the parser with a do-nothing parser and confirms every emitted RLE spec fails it. For the new layouts, Kiro's 13 breaks (`tests/break_checks/new_layouts.json`) and 6 written independently by Claude Code against the principle calls (`tests/break_checks/principle_calls.json`: leftover bytes after a Deflate stream, after an LZW end code, after a full LZW strip, after a full TGA picture; Predictor 2 decoded as 1; a PNM sample above its maximum) were all caught, and every file was restored byte for byte.
 
@@ -316,10 +315,10 @@ NECROPSY's claim is that it never reports what it did not establish, and that in
 - **Raster images.** A layout is width, height, bit depth, row alignment, header and data region.
 - **Formats:** PCX (one or more planes, uncompressed or run-length), TGA (image types 1, 2, 3 and run-length 9, 10, 11), PBM, PGM and PPM (P1 to P6), and TIFF (one strip, several strips or tiles; uncompressed, PackBits, LZW, Deflate or LZMA).
 - **Refused, with the reason named:** CCITT G3 and G4, JPEG, old-style JPEG, WebP, SGILog and ZSTD TIFF; planar configuration 2; any TIFF Predictor other than 1. These are recognised from the file's declarations and never decoded as something else.
-- **Not read yet:** the TIFF ColorMap (palette TIFFs show their indices as grey), TIFF FillOrder, old-style LSB-first LZW, and LZMA in any form but xz.
+- **Not read yet:** TIFF FillOrder, old-style LSB-first LZW, and LZMA in any form but xz.
 - **The TGA 2.0 extension area must declare at least 495 bytes.** Files that declare less are not recovered: two in the held-out set declare 494 and 0, and the first names Autodesk 3ds Max as its writer.
 - **Rows are shown as stored.** The TGA origin bit is read and reported, not acted on.
-- **Not previewed:** 16-bit TGA pixels, and any image over the payload's pixel budget. These resolve with their full evidence but show no picture.
+- **Not previewed:** a TIFF with several sub-byte samples per pixel (it says why), and any image over the payload's pixel budget. These resolve with their full evidence but show no picture.
 - **A probe match decides the reading.** A headerless file whose bytes 1 and 2 happen to pass the TGA probe's signature check is examined only as TGA.
 - **Generic search is bounded.** `FAILED` means nothing closed within the axes and budget above, not that no layout exists.
 
@@ -327,7 +326,7 @@ NECROPSY's claim is that it never reports what it did not establish, and that in
 
 Everything here can be checked in [`.kiro/`](.kiro), [`docs/KIRO-LOG.md`](docs/KIRO-LOG.md) and the git history.
 
-**Specs.** Six specs, each with `requirements.md`, `design.md` and `tasks.md`, every task checked:
+**Specs.** Seven specs, each with `requirements.md`, `design.md` and `tasks.md`, every task checked:
 
 | Spec | Requirements | Tasks |
 |---|---:|---:|
@@ -337,6 +336,7 @@ Everything here can be checked in [`.kiro/`](.kiro), [`docs/KIRO-LOG.md`](docs/K
 | [`real-corpus`](.kiro/specs/real-corpus) | 6 | 4 |
 | [`necropsy-mcp`](.kiro/specs/necropsy-mcp) | 6 | 8 |
 | [`format-coverage`](.kiro/specs/format-coverage) | 20 | 40 (task 31 folded into 30) |
+| [`render-fidelity`](.kiro/specs/render-fidelity) | 12 | 8 (13 sub-tasks) |
 
 **The Decision Record.** The engine requirements open with 33 numbered decisions. Items 28 to 33 came with the `format-coverage` spec: the five principle calls it was written against, and one reversal (item 33: an LZW strip may end without its end code when its output is exactly full and no whole byte is left). Each records a design decision or reversal and the alternatives not taken; most also record the measurement behind it. The design states 17 numbered correctness properties.
 
@@ -344,7 +344,7 @@ Everything here can be checked in [`.kiro/`](.kiro), [`docs/KIRO-LOG.md`](docs/K
 
 `ui.md` never applied. Its pattern was `necropsy/ui/**`, a path that never existed, because the UI was built in `public/` and `web/`, so Kiro never included it automatically. It was found on 25 Nov 2026 during a UI audit; the front end, read by hand, formats the engine's payload and runs no inference of its own. The pattern was corrected on 25 Nov to `public/**` and `web/**`, and `tests/test_steering.py` now fails if any steering pattern matches no tracked file.
 
-**Hooks.** `.kiro/hooks/kiro-usage-log.json` appends every file the Kiro agent saves or creates, with the time and git HEAD, to `docs/KIRO-LOG.md`: 1,155 rows so far. `.kiro/hooks/heldout-guard.json` runs before every agent tool call and blocks any call that names the held-out files ([above](#held-out-files)). Files written by commands Kiro ran, rather than by its file tools, are not logged. A git pre-commit hook (`.githooks/pre-commit`) blocks a UTF-8 byte-order mark in `.kiro/`, because a BOM before `---` breaks steering front matter.
+**Hooks.** `.kiro/hooks/kiro-usage-log.json` appends every file the Kiro agent saves or creates, with the time and git HEAD, to `docs/KIRO-LOG.md`: 1,376 rows at `8585f32`. `.kiro/hooks/heldout-guard.json` runs before every agent tool call and blocks any call that names the held-out files ([above](#held-out-files)). Files written by commands Kiro ran, rather than by its file tools, are not logged. A git pre-commit hook (`.githooks/pre-commit`) blocks a UTF-8 byte-order mark in `.kiro/`, because a BOM before `---` breaks steering front matter.
 
 **Agents.** Three custom agents are defined in `.kiro/agents/` with scoped permissions: `dev` (read, write, shell) implements one task, runs its tests and commits it; `reviewer` (read and shell, no write tool) reviews without editing; `spec` (read and write) is told to write only inside `.kiro/specs/`. In practice the work ran through the default agent: Kiro's session history records no invocation of any of the three. The only subagents it delegated to were its own built-in spec workflow agents (task execution, requirements, requirement detailing).
 
@@ -354,10 +354,10 @@ Everything here can be checked in [`.kiro/`](.kiro), [`docs/KIRO-LOG.md`](docs/K
 
 **Division of work.**
 
-- **Kiro wrote**, through its spec workflow, the specs, the engine, emitter, report, web service, the original front end (UI tasks 1 to 23), MCP server, Power, the example parser and their tests. 146 of the 249 commits at `66e85d3` are per-task commits named `Task <n>: ...`. Kiro wrote the `format-coverage` spec and ran its 40 tasks from a single prompt; the questions it stopped to ask are recorded in its commits.
+- **Kiro wrote**, through its spec workflow, the specs, the engine, emitter, report, web service, the original front end (UI tasks 1 to 23), MCP server, Power, the example parser and their tests. 157 of the 276 commits at `8585f32` are per-task commits (named `Task <n>: ...`, or `render-fidelity <n>: ...` for the last spec). Kiro wrote the `format-coverage` spec and ran its 40 tasks from a single prompt; the questions it stopped to ask are recorded in its commits.
 - **Claude Code built the final UI clarity passes**, outside Kiro's spec workflow, on Rehaan's call of 25 Nov 2026: UI tasks 24 to 28, which are the landing page, the state line under the header, a title and plain-word line on every region (the glossary in `public/js/words.js`), the replay caption and pending placeholder, and the ambiguity grid. A second pass on 25 Nov, also Rehaan's call, added UI tasks 29 to 36: a single-column result in reading order, the evidence (bytes and header values) collapsed by default, the recovered image scaled to fill its frame, a sample click that runs the same busy upload flow as a dropped file, a bigger and slower replay, a light and dark theme switch, a more visible "Examine another file" button, and self-hosted Roboto and Poppins fonts. A third pass, also on 25 Nov, added UI tasks 37 to 39: three real pictures from ImageMagick's and Pillow's test suites lead the sample list, and the engine's recorded steps are shown one by one on the examining screen before the result opens (task 39 supersedes 37, which hid the replay's controls during its first run). A fourth pass the same day added UI tasks 40 to 46: the header stays on screen, the evidence is shown in full again (reversing task 30), every finding is explained in plain words (why the reading fits, what each step and correction did, what each header value holds), files that fit at the first check show that check too, a favicon and a home link, a rewritten landing page, and a formatting cleanup. UI task 47 set the reading cards out as labelled rows. UI tasks 48 to 51 (26 and 27 Nov) added plain words for the new decoders' reasons, a page that describes itself to crawlers and link previews, and a redesign: a typeface with character, the first screen's real results as exhibits of different size, outcome colours, and the examiner ghost. That is the whole visible surface of the product as it stands. Claude Code also wrote those tasks' tests, edited older Kiro-written UI tests where the markup changed, and fixed `.kiro/steering/ui.md`. Commits are named `UI task <n>:`; the record, with every break-and-restore run, is [`docs/UI-CLARITY-PASS.md`](docs/UI-CLARITY-PASS.md).
 - **Claude Code** also did the scaffolding, git, CI, deploy configuration, the steering, hook and agent files, this README and its icon, and the prompts Rehaan gave Kiro (written in a separate Claude chat until 20 Nov, in Claude Code after that).
-- **Claude Code also verified Kiro's work independently**, from the spec rather than the code: the independent reimplementation above, pixel comparisons against Pillow, a do-nothing parser run against every emitted RLE spec, and, for `format-coverage`, its own render-versus-Pillow check, six break checks on the principle calls, and the held-out set (sourced, sealed and run once). It also made the principle calls that spec was written against, on Rehaan's delegation, and recorded them as such. Commits made with Claude Code carry a `Co-Authored-By: Claude` trailer: 53 of the 249 at `66e85d3`.
+- **Claude Code also verified Kiro's work independently**, from the spec rather than the code: the independent reimplementation above, pixel comparisons against Pillow, a do-nothing parser run against every emitted RLE spec, and, for `format-coverage`, its own render-versus-Pillow check, six break checks on the principle calls, and the held-out set (sourced, sealed and run once). It also made the principle calls that spec was written against, on Rehaan's delegation, and recorded them as such. Commits made with Claude Code carry a `Co-Authored-By: Claude` trailer: 66 of the 276 at `8585f32`.
 
 ## Repository layout
 

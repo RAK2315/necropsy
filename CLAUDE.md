@@ -49,7 +49,7 @@ is coherent, and recovers the contents.
   header, evidence inline again (reverses 30), plain explanations
   of every finding, first-try checks shown, favicon and home link,
   new landing page, formatting cleanup. UI task 47: reading cards
-  as labelled rows.
+  as labelled rows. UI tasks 48 to 53 (26-29 Nov): see Project state.
   Record: `docs/UI-CLARITY-PASS.md`; commits named `UI task <n>:`.
   This is the entire visible surface of the product, and every account
   of who built what (README, Devpost story) says so plainly.
@@ -154,15 +154,31 @@ own homework. Check it independently.
   `spike/samples/heldout/` (RESULTS.md). It is spent: never rerun it to
   tune, never show it to Kiro. The guard hook stays on and now also
   blocks `samples/heldout`. Any later fix to a held-out miss must say so.
-- Open engine gaps (Kiro's lane): TIFF ColorMap unread, 16-bit TGA no
-  renderer, 4-bit RGBA TIFF drawn as grey, TGA extension size < 495
-  rejected, `P4 ` with a space unmatched, design.md corpus counts.
+- render-fidelity spec (27-28 Nov): Kiro, 8 tasks / 13 sub-tasks, last
+  `dd1781c`. TIFF ColorMap read and drawn; 16-bit TGA drawn; sub-byte
+  multi-channel TIFF refused with a reason (found on the held-out set,
+  disclosed); rejections carry `reading` ("trailer"/"end_of_file") and
+  `trailer`; design.md corpus counts fixed (8, 20). Render vs Pillow:
+  55 of 61 real RESOLVED files identical.
+- UI tasks 48 to 53 (26-29 Nov), Claude Code: words for new reasons,
+  hero photo, page meta/og/footer, redesign (Bricolage Grotesque,
+  Exhibits A/B/C, outcome colours, examiner ghost; Rehaan said yes to
+  the ghost, so settled decision 5 allows a deadpan line drawing),
+  balanced exhibits + hover lift + Exhibit A = pillow_odd_stride.pcx,
+  reading words + compact long values.
+- Remaining engine gaps (documented, not fixed, held-out misses): TGA
+  extension size < 495 rejected, `P4 ` with a space unmatched, PackBits
+  strip ending inside a packet. TIFF FillOrder unread.
+- Coding locks 30 Nov 2026. After that: video and submission only.
 
 ## Still open
-- Demo video, under 3 minutes, public on YouTube.
-- The Kiro usage write-up and the Devpost submission.
-- Revoke the Vercel protection bypass secret on both projects.
+- Demo video, under 3 minutes, public on YouTube: v6 script in
+  `notes/devpost/video-script.md`; Rehaan guides the rework.
+- Devpost submission (drafts approved by Rehaan 27 Nov, refresh counts
+  before pasting): `notes/DEVPOST.md`, `notes/devpost/story.md`,
+  `notes/BLOG.md`.
 - Pre-submission checklist: `notes/submit.md` (gitignored).
+- Vercel protection bypass secret: revoked by Rehaan 27 Nov.
 
 ## Conventions
 - Parsers never raise on malformed input; they return structured errors.

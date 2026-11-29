@@ -363,7 +363,7 @@ rejection whose layout matched a trailer.
   the end included". The two attempts the engine makes on a trailer file (Decision Record 24) no longer read as the same
   line twice, which is what Rehaan saw on mystery_b. The technical line adds `reading trailer` or `reading end_of_file`.
 - A value of more than 8 items is shown as its count, its first four values and its last ("768 values: (7408, 5327,
-  3559, 9323, …, 1028)"), so a TIFF ColorMap no longer pushes the header table off the screen. Every value is still in
+  3559, 9323, …, 50410)" for `libtiff_palette-1c-8b.tiff`), so a TIFF ColorMap no longer pushes the header table off the screen. Every value is still in
   the payload, the downloaded data and the hex view. `color_map` has a plain name: the palette, every red, then every
   green, then every blue, 16 bits each.
 
