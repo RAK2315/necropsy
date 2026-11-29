@@ -174,8 +174,8 @@ own homework. Check it independently.
 ## Still open
 - Demo video done: https://youtu.be/suc6bkXSCg8 (v8, 2:54, 29 Nov).
 - Devpost submission: everything to paste, in form order, is in
-  `notes/SUBMIT.md` (gitignored, checked 29 Nov). The dev.to post is
-  stale; its replacement body is `notes/BLOG.md`. Older drafts are in
+  `notes/1-submit/DEVPOST-SUBMISSION.md` (gitignored, checked 29 Nov). The
+  dev.to post is stale; its replacement body is `notes/1-submit/BLOG-devto.md`. Older drafts are in
   `notes/archive/`.
 - Vercel protection bypass secret: revoked by Rehaan 27 Nov.
 
@@ -187,7 +187,7 @@ own homework. Check it independently.
 - No UTF-8 BOM in `.kiro/` (it breaks steering front matter): `.githooks/pre-commit` runs `tools/check_no_bom.py` (`--fix` strips); enable per clone with `git config core.hooksPath .githooks`.
 
 ## Context
-Full brief with positioning: notes/BRIEF.md
+Full brief with positioning: notes/2-project/BRIEF.md
 That file is gitignored. Never commit it and never quote it in any
 file that gets committed.
 
