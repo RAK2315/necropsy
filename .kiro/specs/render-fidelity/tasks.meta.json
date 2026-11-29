@@ -1,0 +1,282 @@
+{
+  "pbtResults": {},
+  "executionHistory": {
+    "1.1 Correct the Corpus Trace in the engine design": [
+      {
+        "executionId": "c8df17f5-ed47-41f5-87fc-2037f8a5c260",
+        "chatSessionId": "sess_3a109660-832d-42cb-bacd-b9bbb8d9a978",
+        "timestamp": 1795764310048
+      },
+      {
+        "executionId": "c8df17f5-ed47-41f5-87fc-2037f8a5c260",
+        "chatSessionId": "sess_3a109660-832d-42cb-bacd-b9bbb8d9a978",
+        "timestamp": 1795764328204
+      },
+      {
+        "executionId": "c8df17f5-ed47-41f5-87fc-2037f8a5c260",
+        "chatSessionId": "sess_3a109660-832d-42cb-bacd-b9bbb8d9a978",
+        "timestamp": 1795764769695
+      }
+    ],
+    "2.1 TIFF probe reads `color_map`; closure ignores it; emitter describes it": [
+      {
+        "executionId": "c8df17f5-ed47-41f5-87fc-2037f8a5c260",
+        "chatSessionId": "sess_3a109660-832d-42cb-bacd-b9bbb8d9a978",
+        "timestamp": 1795764310090
+      },
+      {
+        "executionId": "c8df17f5-ed47-41f5-87fc-2037f8a5c260",
+        "chatSessionId": "sess_3a109660-832d-42cb-bacd-b9bbb8d9a978",
+        "timestamp": 1795764781598
+      },
+      {
+        "executionId": "c8df17f5-ed47-41f5-87fc-2037f8a5c260",
+        "chatSessionId": "sess_3a109660-832d-42cb-bacd-b9bbb8d9a978",
+        "timestamp": 1795765337665
+      }
+    ],
+    "3.1 Refuse sub-byte multi-channel TIFF in the renderer": [
+      {
+        "executionId": "c8df17f5-ed47-41f5-87fc-2037f8a5c260",
+        "chatSessionId": "sess_3a109660-832d-42cb-bacd-b9bbb8d9a978",
+        "timestamp": 1795764310148
+      },
+      {
+        "executionId": "c8df17f5-ed47-41f5-87fc-2037f8a5c260",
+        "chatSessionId": "sess_3a109660-832d-42cb-bacd-b9bbb8d9a978",
+        "timestamp": 1795765345633
+      },
+      {
+        "executionId": "c8df17f5-ed47-41f5-87fc-2037f8a5c260",
+        "chatSessionId": "sess_3a109660-832d-42cb-bacd-b9bbb8d9a978",
+        "timestamp": 1795765756843
+      }
+    ],
+    "3.2 README states the sealed-set case": [
+      {
+        "executionId": "c8df17f5-ed47-41f5-87fc-2037f8a5c260",
+        "chatSessionId": "sess_3a109660-832d-42cb-bacd-b9bbb8d9a978",
+        "timestamp": 1795764310180
+      },
+      {
+        "executionId": "c8df17f5-ed47-41f5-87fc-2037f8a5c260",
+        "chatSessionId": "sess_3a109660-832d-42cb-bacd-b9bbb8d9a978",
+        "timestamp": 1795765767457
+      },
+      {
+        "executionId": "c8df17f5-ed47-41f5-87fc-2037f8a5c260",
+        "chatSessionId": "sess_3a109660-832d-42cb-bacd-b9bbb8d9a978",
+        "timestamp": 1795765839996
+      }
+    ],
+    "4.1 `decode` palette branch": [
+      {
+        "executionId": "c8df17f5-ed47-41f5-87fc-2037f8a5c260",
+        "chatSessionId": "sess_3a109660-832d-42cb-bacd-b9bbb8d9a978",
+        "timestamp": 1795764310212
+      },
+      {
+        "executionId": "c8df17f5-ed47-41f5-87fc-2037f8a5c260",
+        "chatSessionId": "sess_3a109660-832d-42cb-bacd-b9bbb8d9a978",
+        "timestamp": 1795765847435
+      },
+      {
+        "executionId": "c8df17f5-ed47-41f5-87fc-2037f8a5c260",
+        "chatSessionId": "sess_3a109660-832d-42cb-bacd-b9bbb8d9a978",
+        "timestamp": 1795766219914
+      }
+    ],
+    "4.2 `decode` 16-bit TGA branches": [
+      {
+        "executionId": "c8df17f5-ed47-41f5-87fc-2037f8a5c260",
+        "chatSessionId": "sess_3a109660-832d-42cb-bacd-b9bbb8d9a978",
+        "timestamp": 1795764310276
+      },
+      {
+        "executionId": "c8df17f5-ed47-41f5-87fc-2037f8a5c260",
+        "chatSessionId": "sess_3a109660-832d-42cb-bacd-b9bbb8d9a978",
+        "timestamp": 1795766228035
+      },
+      {
+        "executionId": "c8df17f5-ed47-41f5-87fc-2037f8a5c260",
+        "chatSessionId": "sess_3a109660-832d-42cb-bacd-b9bbb8d9a978",
+        "timestamp": 1795766547270
+      }
+    ],
+    "5.1 Wire the palette; correct the three palette expectations": [
+      {
+        "executionId": "c8df17f5-ed47-41f5-87fc-2037f8a5c260",
+        "chatSessionId": "sess_3a109660-832d-42cb-bacd-b9bbb8d9a978",
+        "timestamp": 1795764310312
+      },
+      {
+        "executionId": "c8df17f5-ed47-41f5-87fc-2037f8a5c260",
+        "chatSessionId": "sess_3a109660-832d-42cb-bacd-b9bbb8d9a978",
+        "timestamp": 1795766555744
+      },
+      {
+        "executionId": "c8df17f5-ed47-41f5-87fc-2037f8a5c260",
+        "chatSessionId": "sess_3a109660-832d-42cb-bacd-b9bbb8d9a978",
+        "timestamp": 1795767166999
+      }
+    ],
+    "5.2 Wire 16-bit TGA; correct the three TGA expectations": [
+      {
+        "executionId": "c8df17f5-ed47-41f5-87fc-2037f8a5c260",
+        "chatSessionId": "sess_3a109660-832d-42cb-bacd-b9bbb8d9a978",
+        "timestamp": 1795764310345
+      },
+      {
+        "executionId": "c8df17f5-ed47-41f5-87fc-2037f8a5c260",
+        "chatSessionId": "sess_3a109660-832d-42cb-bacd-b9bbb8d9a978",
+        "timestamp": 1795767176500
+      },
+      {
+        "executionId": "c8df17f5-ed47-41f5-87fc-2037f8a5c260",
+        "chatSessionId": "sess_3a109660-832d-42cb-bacd-b9bbb8d9a978",
+        "timestamp": 1795767600847
+      }
+    ],
+    "6.1 Real-corpus render comparison and regenerated results": [
+      {
+        "executionId": "c8df17f5-ed47-41f5-87fc-2037f8a5c260",
+        "chatSessionId": "sess_3a109660-832d-42cb-bacd-b9bbb8d9a978",
+        "timestamp": 1795764310378
+      },
+      {
+        "executionId": "c8df17f5-ed47-41f5-87fc-2037f8a5c260",
+        "chatSessionId": "sess_3a109660-832d-42cb-bacd-b9bbb8d9a978",
+        "timestamp": 1795767609059
+      },
+      {
+        "executionId": "c8df17f5-ed47-41f5-87fc-2037f8a5c260",
+        "chatSessionId": "sess_3a109660-832d-42cb-bacd-b9bbb8d9a978",
+        "timestamp": 1795768204136
+      }
+    ],
+    "7.1 `RejectionEntry` fields and Engine marks": [
+      {
+        "executionId": "c8df17f5-ed47-41f5-87fc-2037f8a5c260",
+        "chatSessionId": "sess_3a109660-832d-42cb-bacd-b9bbb8d9a978",
+        "timestamp": 1795764310419
+      },
+      {
+        "executionId": "c8df17f5-ed47-41f5-87fc-2037f8a5c260",
+        "chatSessionId": "sess_3a109660-832d-42cb-bacd-b9bbb8d9a978",
+        "timestamp": 1795768212213
+      },
+      {
+        "executionId": "c8df17f5-ed47-41f5-87fc-2037f8a5c260",
+        "chatSessionId": "sess_3a109660-832d-42cb-bacd-b9bbb8d9a978",
+        "timestamp": 1795768535899
+      }
+    ],
+    "7.2 Serialiser emits `reading` and `trailer`; payload hashes updated": [
+      {
+        "executionId": "c8df17f5-ed47-41f5-87fc-2037f8a5c260",
+        "chatSessionId": "sess_3a109660-832d-42cb-bacd-b9bbb8d9a978",
+        "timestamp": 1795764310451
+      },
+      {
+        "executionId": "c8df17f5-ed47-41f5-87fc-2037f8a5c260",
+        "chatSessionId": "sess_3a109660-832d-42cb-bacd-b9bbb8d9a978",
+        "timestamp": 1795768543129
+      },
+      {
+        "executionId": "c8df17f5-ed47-41f5-87fc-2037f8a5c260",
+        "chatSessionId": "sess_3a109660-832d-42cb-bacd-b9bbb8d9a978",
+        "timestamp": 1795769705451
+      }
+    ],
+    "7.3 MCP test covers the two keys": [
+      {
+        "executionId": "c8df17f5-ed47-41f5-87fc-2037f8a5c260",
+        "chatSessionId": "sess_3a109660-832d-42cb-bacd-b9bbb8d9a978",
+        "timestamp": 1795764310481
+      },
+      {
+        "executionId": "c8df17f5-ed47-41f5-87fc-2037f8a5c260",
+        "chatSessionId": "sess_3a109660-832d-42cb-bacd-b9bbb8d9a978",
+        "timestamp": 1795769712206
+      },
+      {
+        "executionId": "c8df17f5-ed47-41f5-87fc-2037f8a5c260",
+        "chatSessionId": "sess_3a109660-832d-42cb-bacd-b9bbb8d9a978",
+        "timestamp": 1795769869466
+      }
+    ],
+    "8.1 Final verification and report": [
+      {
+        "executionId": "c8df17f5-ed47-41f5-87fc-2037f8a5c260",
+        "chatSessionId": "sess_3a109660-832d-42cb-bacd-b9bbb8d9a978",
+        "timestamp": 1795764310514
+      },
+      {
+        "executionId": "c8df17f5-ed47-41f5-87fc-2037f8a5c260",
+        "chatSessionId": "sess_3a109660-832d-42cb-bacd-b9bbb8d9a978",
+        "timestamp": 1795769881183
+      },
+      {
+        "executionId": "c8df17f5-ed47-41f5-87fc-2037f8a5c260",
+        "chatSessionId": "sess_3a109660-832d-42cb-bacd-b9bbb8d9a978",
+        "timestamp": 1795774226686
+      }
+    ],
+    "1. Documentation correction": [
+      {
+        "executionId": "c8df17f5-ed47-41f5-87fc-2037f8a5c260",
+        "chatSessionId": "sess_3a109660-832d-42cb-bacd-b9bbb8d9a978",
+        "timestamp": 1795764769951
+      }
+    ],
+    "2. TIFF ColorMap as a declared field": [
+      {
+        "executionId": "c8df17f5-ed47-41f5-87fc-2037f8a5c260",
+        "chatSessionId": "sess_3a109660-832d-42cb-bacd-b9bbb8d9a978",
+        "timestamp": 1795765338007
+      }
+    ],
+    "3. Sub-byte multi-channel TIFF and the README statement": [
+      {
+        "executionId": "c8df17f5-ed47-41f5-87fc-2037f8a5c260",
+        "chatSessionId": "sess_3a109660-832d-42cb-bacd-b9bbb8d9a978",
+        "timestamp": 1795765840055
+      }
+    ],
+    "4. Renderer branches, not yet wired": [
+      {
+        "executionId": "c8df17f5-ed47-41f5-87fc-2037f8a5c260",
+        "chatSessionId": "sess_3a109660-832d-42cb-bacd-b9bbb8d9a978",
+        "timestamp": 1795766547309
+      }
+    ],
+    "5. Wire the renderer and correct the expectations": [
+      {
+        "executionId": "c8df17f5-ed47-41f5-87fc-2037f8a5c260",
+        "chatSessionId": "sess_3a109660-832d-42cb-bacd-b9bbb8d9a978",
+        "timestamp": 1795767601129
+      }
+    ],
+    "6. Corpus measurement": [
+      {
+        "executionId": "c8df17f5-ed47-41f5-87fc-2037f8a5c260",
+        "chatSessionId": "sess_3a109660-832d-42cb-bacd-b9bbb8d9a978",
+        "timestamp": 1795768204335
+      }
+    ],
+    "7. Rejection readings": [
+      {
+        "executionId": "c8df17f5-ed47-41f5-87fc-2037f8a5c260",
+        "chatSessionId": "sess_3a109660-832d-42cb-bacd-b9bbb8d9a978",
+        "timestamp": 1795769869521
+      }
+    ],
+    "8. Final verification": [
+      {
+        "executionId": "c8df17f5-ed47-41f5-87fc-2037f8a5c260",
+        "chatSessionId": "sess_3a109660-832d-42cb-bacd-b9bbb8d9a978",
+        "timestamp": 1795774226859
+      }
+    ]
+  }
+}
