@@ -172,12 +172,11 @@ own homework. Check it independently.
 - Coding locks 30 Nov 2026. After that: video and submission only.
 
 ## Still open
-- Demo video, under 3 minutes, public on YouTube: v6 script in
-  `notes/devpost/video-script.md`; Rehaan guides the rework.
-- Devpost submission (drafts approved by Rehaan 27 Nov, refresh counts
-  before pasting): `notes/DEVPOST.md`, `notes/devpost/story.md`,
-  `notes/BLOG.md`.
-- Pre-submission checklist: `notes/submit.md` (gitignored).
+- Demo video done: https://youtu.be/suc6bkXSCg8 (v8, 2:54, 29 Nov).
+- Devpost submission: everything to paste, in form order, is in
+  `notes/SUBMIT.md` (gitignored, checked 29 Nov). The dev.to post is
+  stale; its replacement body is `notes/BLOG.md`. Older drafts are in
+  `notes/archive/`.
 - Vercel protection bypass secret: revoked by Rehaan 27 Nov.
 
 ## Conventions
