@@ -1,5 +1,4 @@
 ﻿"""PNM probe, plain text P1, P2, P3 (format-coverage Task 8). Requirements 1.1, 4.1, 4.2, 4.4, 4.13, 15.1."""
-import pytest
 from hypothesis import given, settings, strategies as st
 
 from necropsy.engine.engine import Engine

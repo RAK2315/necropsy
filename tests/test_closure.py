@@ -543,7 +543,6 @@ def test_req12_tiff_without_stripoffsets_no_longer_resolves_overlapping():
 # Extension area: 495 bytes, extension_size <H @0, colour_correction_offset <I @482,
 # postage_stamp_offset <I @486, scan_line_offset <I @490.
 
-import struct as _struct
 
 _TGA_HEADER = bytes([0, 0, 3]) + bytes(5) + bytes(4) + _struct.pack("<HH", 8, 8) + bytes([8, 0])
 _TGA_PIXELS = bytes((i * 7 + 3) % 256 for i in range(64))

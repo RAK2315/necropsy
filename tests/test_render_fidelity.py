@@ -6,7 +6,6 @@ It is not copied from, derived from or compared with any other file. Expectation
 import json
 from pathlib import Path
 
-import pytest
 from hypothesis import given, settings, strategies as st
 
 from necropsy.engine import Engine

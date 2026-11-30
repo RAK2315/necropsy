@@ -7,7 +7,6 @@ from __future__ import annotations
 
 import struct
 
-import pytest
 
 import necropsy.engine.engine as engine_mod
 from necropsy.engine import Engine

@@ -113,9 +113,7 @@ def test_marks_never_raise_on_arbitrary_bytes(data, header):
 # ---- Serialiser side (Requirements 11.4 to 11.11, 11.14, 11.15, 11.18; Properties 11 and 12) ----
 import ast
 import copy
-import json
 from necropsy.emit import emit_spec
-from web import serialise
 from web.serialise import reading_keys, to_payload
 
 _MARKED_COUNTS = {"mystery_b": 7, "mystery_i": 19, "external/external_a": 7, "external/external_b": 1}

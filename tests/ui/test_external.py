@@ -1,5 +1,4 @@
 """External samples (Pillow-written): exact pixels against source.ppm. Requirement 11.15 and 11.16."""
-import pytest
 
 from necropsy.engine import Engine
 from tests.conftest import REPO_ROOT

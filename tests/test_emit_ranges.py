@@ -187,7 +187,7 @@ def _assert_reader_equals_engine(data):
 
 @pytest.mark.parametrize("name", sorted(SYNTH))
 def test_reader_assembles_synthetic_files_equal_to_the_engine(name):
-    result = _assert_reader_equals_engine(SYNTH[name])
+    _assert_reader_equals_engine(SYNTH[name])
     layout = extract_layout(_emit(SYNTH[name])[1]["requirements.md"])
     assert parse(layout, SYNTH[name])["pixels"] == IMAGE
 

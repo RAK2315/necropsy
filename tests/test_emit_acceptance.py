@@ -87,7 +87,6 @@ def test_mystery_d_candidates_include_true_layout():  # Req 9.18
 
 # --- TGA 2.0 footer declared offsets (Req 9.23, 9.24, 9.25, 1.16) ------------
 
-import json  # noqa: E402
 import struct  # noqa: E402
 
 from necropsy.emit import emit_spec as _emit_spec  # noqa: E402

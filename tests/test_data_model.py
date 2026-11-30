@@ -7,7 +7,7 @@ from hypothesis import given, strategies as st
 
 from necropsy.engine import Engine
 from necropsy.engine.closure import ClosureVerdict, check_closure, hypothesis_row_stride, row_stride
-from necropsy.engine.types import Candidate, Hypothesis, RejectionEntry, hypothesis_key
+from necropsy.engine.types import Candidate, Hypothesis, hypothesis_key
 from spike.make_samples import build_pcx
 from tools import payload_hashes
 from web.serialise import _hypothesis

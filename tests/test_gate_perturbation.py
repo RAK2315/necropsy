@@ -12,7 +12,6 @@ Byte offsets and formats (declared in design.md, "Perturbation"):
   PBM   P4 header "P4\\n<w> <h>\\n": width digit at 3, height digit at 5, one ASCII digit each.
 """
 import struct
-from pathlib import Path
 
 import pytest
 from hypothesis import given, settings, strategies as st
